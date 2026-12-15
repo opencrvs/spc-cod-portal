@@ -18,7 +18,8 @@ import {
   not,
   flag,
   never,
-  InherentFlags
+  InherentFlags,
+  defineConditional
 } from '@opencrvs/toolkit/events'
 import {
   DEATH_DECLARATION_REVIEW,
@@ -30,6 +31,12 @@ import { advancedSearchDeath } from './advancedSearch'
 import { DEATH_CORRECTION_FORM } from './forms/correctionForm'
 import { dedupConfig } from './dedupConfig'
 import { Event } from '@countryconfig/events/utils'
+
+const onlyOutsideBrowser = defineConditional({
+  customClientValidator: {
+    code: (() => !('window' in globalThis)).toString()
+  }
+})
 
 export const deathEvent = defineConfig({
   id: Event.Death,
@@ -265,7 +272,7 @@ export const deathEvent = defineConfig({
       conditionals: [
         {
           type: ConditionalType.SHOW,
-          conditional: never()
+          conditional: onlyOutsideBrowser
         }
       ],
       deduplication: {
